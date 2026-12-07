@@ -132,7 +132,10 @@ if (menuToggle && navigationLinks) {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
+    if (
+      event.key === "Escape" &&
+      menuToggle.getAttribute("aria-expanded") === "true"
+    ) {
       closeMenu();
       menuToggle.focus();
     }
@@ -189,7 +192,7 @@ if (typingText) {
 }
 
 const revealItems = document.querySelectorAll(
-  ".about-section [data-reveal], .education-section [data-reveal], .skills-section [data-reveal], .projects-section [data-reveal]",
+  ".about-section [data-reveal], .education-section [data-reveal], .skills-section [data-reveal], .tools-section [data-reveal], .projects-section [data-reveal]",
 );
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -213,4 +216,382 @@ if (
   );
 
   revealItems.forEach((item) => revealObserver.observe(item));
+}
+
+const statsSection = document.querySelector(".stats-section");
+
+if (statsSection) {
+  const statCounters = Array.from(statsSection.querySelectorAll(".stat-count"));
+  const showFinalStats = () => {
+    statCounters.forEach((counter) => {
+      counter.textContent = counter.dataset.count;
+    });
+  };
+
+  if (prefersReducedMotion.matches || !("IntersectionObserver" in window)) {
+    showFinalStats();
+  } else {
+    const animateStats = () => {
+      const duration = 1100;
+
+      statCounters.forEach((counter) => {
+        const target = Number(counter.dataset.count);
+        const startTime = performance.now();
+
+        const updateCounter = (currentTime) => {
+          const progress = Math.min((currentTime - startTime) / duration, 1);
+          const easedProgress = 1 - (1 - progress) ** 3;
+          counter.textContent = String(Math.round(target * easedProgress));
+
+          if (progress < 1) {
+            window.requestAnimationFrame(updateCounter);
+          }
+        };
+
+        window.requestAnimationFrame(updateCounter);
+      });
+    };
+
+    const statsObserver = new IntersectionObserver(
+      (entries, observer) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          animateStats();
+        }
+      },
+      { threshold: 0.25 },
+    );
+
+    statsObserver.observe(statsSection);
+  }
+}
+
+const themeToggle = document.querySelector(".theme-toggle");
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+const setTheme = (theme, persist = false) => {
+  document.documentElement.dataset.theme = theme;
+  themeToggle?.setAttribute("aria-pressed", String(theme === "light"));
+  themeToggle?.setAttribute(
+    "aria-label",
+    `Switch to ${theme === "dark" ? "light" : "dark"} theme`,
+  );
+
+  if (themeColorMeta) {
+    themeColorMeta.content = theme === "light" ? "#f4f7fb" : "#0B1120";
+  }
+
+  if (persist) {
+    try {
+      window.localStorage.setItem("hasini-portfolio-theme", theme);
+    } catch (error) {
+      console.warn("The selected theme could not be saved in this browser.", error);
+    }
+  }
+};
+
+if (themeToggle) {
+  let savedTheme = null;
+  try {
+    savedTheme = window.localStorage.getItem("hasini-portfolio-theme");
+  } catch (error) {
+    console.warn("The saved theme preference could not be read.", error);
+  }
+
+  setTheme(savedTheme === "light" ? "light" : "dark");
+  themeToggle.addEventListener("click", () => {
+    const nextTheme =
+      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme, true);
+  });
+}
+
+const projectCards = Array.from(document.querySelectorAll(".project-card"));
+const projectFilters = Array.from(document.querySelectorAll(".project-filter"));
+
+if (projectFilters.length > 0) {
+  projectFilters.forEach((filterButton) => {
+    filterButton.addEventListener("click", () => {
+      const selectedCategory = filterButton.dataset.filter;
+
+      projectFilters.forEach((button) => {
+        const isSelected = button === filterButton;
+        button.classList.toggle("is-active", isSelected);
+        button.setAttribute("aria-pressed", String(isSelected));
+      });
+
+      projectCards.forEach((card) => {
+        const categories = (card.dataset.categories || "").split(/\s+/);
+        const isVisible =
+          selectedCategory === "all" || categories.includes(selectedCategory);
+        card.hidden = !isVisible;
+
+        if (isVisible) {
+          card.classList.remove("filter-enter");
+          void card.offsetWidth;
+          card.classList.add("filter-enter");
+        }
+      });
+    });
+  });
+}
+
+const getSecureDemoUrl = (value) => {
+  if (!value) {
+    return null;
+  }
+
+  try {
+    const url = new URL(value);
+    if (
+      url.protocol !== "https:" ||
+      !url.hostname ||
+      url.username ||
+      url.password ||
+      url.hostname === "github.com" ||
+      url.hostname === "www.github.com"
+    ) {
+      console.warn("A project demo URL was ignored because it is not a valid HTTPS demo URL.");
+      return null;
+    }
+    return url.href;
+  } catch (error) {
+    console.warn("A project demo URL was ignored because it could not be parsed.", error);
+    return null;
+  }
+};
+
+projectCards.forEach((card) => {
+  const projectContent = card.querySelector(".project-card-content");
+  const repositoryLink = card.querySelector(".project-source-link");
+  const demoUrl = getSecureDemoUrl(card.dataset.demoUrl);
+
+  if (!projectContent || (!repositoryLink && !demoUrl)) {
+    return;
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "project-actions";
+
+  if (repositoryLink) {
+    repositoryLink.replaceWith(actions);
+    actions.append(repositoryLink);
+  } else {
+    projectContent.append(actions);
+  }
+
+  if (demoUrl) {
+    const demoLink = document.createElement("a");
+    demoLink.className = "project-source-link project-demo-link";
+    demoLink.href = demoUrl;
+    demoLink.target = "_blank";
+    demoLink.rel = "noopener noreferrer";
+    demoLink.setAttribute(
+      "aria-label",
+      `Open the live demo for ${card.querySelector("h3")?.textContent || "project"} (opens in a new tab)`,
+    );
+    demoLink.textContent = "Live Demo ↗";
+    actions.append(demoLink);
+  }
+});
+
+const galleryDialog = document.querySelector(".project-gallery-dialog");
+
+if (galleryDialog instanceof HTMLDialogElement) {
+  const galleryTitle = galleryDialog.querySelector("#gallery-dialog-title");
+  const galleryHelp = galleryDialog.querySelector("#gallery-dialog-help");
+  const galleryImage = galleryDialog.querySelector(".gallery-image");
+  const galleryCaption = galleryDialog.querySelector(".gallery-caption");
+  const galleryPosition = galleryDialog.querySelector(".gallery-position");
+  const previousButton = galleryDialog.querySelector(".gallery-previous");
+  const nextButton = galleryDialog.querySelector(".gallery-next");
+  const closeButton = galleryDialog.querySelector(".gallery-close");
+  let activeGallery = [];
+  let activeImageIndex = 0;
+
+  const showGalleryImage = (index) => {
+    activeImageIndex = (index + activeGallery.length) % activeGallery.length;
+    const image = activeGallery[activeImageIndex];
+    galleryImage.src = image.src;
+    galleryImage.srcset = image.srcset;
+    galleryImage.sizes = image.sizes;
+    galleryImage.alt = image.alt;
+    galleryCaption.textContent = image.caption;
+    galleryPosition.textContent = `${activeImageIndex + 1} of ${activeGallery.length}`;
+    previousButton.disabled = activeGallery.length < 2;
+    nextButton.disabled = activeGallery.length < 2;
+  };
+
+  document.querySelectorAll("[data-gallery-open]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const card = trigger.closest(".project-card");
+      const mainImage = card?.querySelector(".project-preview-image");
+      const extraImages =
+        card?.querySelector(".project-gallery-additional")?.content.querySelectorAll("img") || [];
+
+      if (!card || !mainImage) {
+        return;
+      }
+
+      activeGallery = [mainImage, ...extraImages].map((image) => ({
+        src: image.currentSrc || image.src,
+        srcset: image.getAttribute("srcset") || "",
+        sizes: image.getAttribute("sizes") || "",
+        alt: image.alt,
+        caption:
+          image.dataset.caption ||
+          (image === mainImage
+            ? "Existing project thumbnail from the portfolio."
+            : "Additional project image."),
+      }));
+      activeImageIndex = 0;
+      galleryTitle.textContent = card.querySelector("h3")?.textContent || "Project gallery";
+      galleryHelp.textContent =
+        activeGallery.length === 1
+          ? "Showing the existing portfolio project thumbnail. It is not presented as a verified screenshot of a deployed product."
+          : "Gallery images are provided as project materials; thumbnails are not assumed to be verified screenshots of a deployed product.";
+      showGalleryImage(0);
+      galleryDialog.showModal();
+      closeButton.focus();
+    });
+  });
+
+  previousButton.addEventListener("click", () => showGalleryImage(activeImageIndex - 1));
+  nextButton.addEventListener("click", () => showGalleryImage(activeImageIndex + 1));
+  closeButton.addEventListener("click", () => galleryDialog.close());
+
+  galleryDialog.addEventListener("click", (event) => {
+    if (event.target === galleryDialog) {
+      galleryDialog.close();
+    }
+  });
+
+  galleryDialog.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      galleryDialog.close();
+      return;
+    }
+    if (activeGallery.length < 2) {
+      return;
+    }
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showGalleryImage(activeImageIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showGalleryImage(activeImageIndex + 1);
+    }
+  });
+}
+
+const whatsappLink = document.querySelector("[data-whatsapp-link]");
+const whatsappSetup = document.querySelector("[data-whatsapp-setup]");
+
+if (whatsappLink) {
+  const phoneNumber = (whatsappLink.dataset.whatsappNumber || "").replace(/\D/g, "");
+  if (/^\d{8,15}$/.test(phoneNumber)) {
+    const message = whatsappLink.dataset.whatsappMessage?.trim();
+    const messageQuery = message ? `?text=${encodeURIComponent(message)}` : "";
+    whatsappLink.href = `https://wa.me/${phoneNumber}${messageQuery}`;
+    whatsappLink.hidden = false;
+    if (whatsappSetup) {
+      whatsappSetup.hidden = true;
+    }
+  }
+}
+
+const contactForm = document.querySelector(".contact-form");
+const contactFormPanel = document.querySelector(".contact-form-panel");
+
+const isValidFormspreeEndpoint = (value) => {
+  if (!value) {
+    return false;
+  }
+
+  try {
+    const endpoint = new URL(value);
+    return (
+      endpoint.protocol === "https:" &&
+      endpoint.hostname === "formspree.io" &&
+      /^\/f\/[A-Za-z0-9]+$/.test(endpoint.pathname)
+    );
+  } catch (error) {
+    return false;
+  }
+};
+
+if (contactForm instanceof HTMLFormElement) {
+  const formStatus = contactForm.querySelector(".contact-form-status");
+  const submitButton = contactForm.querySelector(".contact-form-submit");
+  const initialButtonText = submitButton.textContent;
+
+  if (
+    contactFormPanel &&
+    isValidFormspreeEndpoint(contactForm.dataset.formspreeEndpoint?.trim())
+  ) {
+    contactFormPanel.hidden = false;
+  }
+
+  contactForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    formStatus.textContent = "";
+
+    if (!contactForm.reportValidity()) {
+      return;
+    }
+
+    const endpointValue = contactForm.dataset.formspreeEndpoint?.trim();
+    if (!endpointValue) {
+      formStatus.textContent =
+        "Message not sent: configure a Formspree endpoint in the contact form before accepting submissions.";
+      return;
+    }
+
+    let endpoint;
+    try {
+      endpoint = new URL(endpointValue);
+    } catch (error) {
+      formStatus.textContent =
+        "Message not sent: the configured Formspree endpoint is invalid.";
+      return;
+    }
+
+    if (
+      endpoint.protocol !== "https:" ||
+      endpoint.hostname !== "formspree.io" ||
+      !/^\/f\/[A-Za-z0-9]+$/.test(endpoint.pathname)
+    ) {
+      formStatus.textContent =
+        "Message not sent: use a valid HTTPS Formspree endpoint in the form configuration.";
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending…";
+    contactForm.setAttribute("aria-busy", "true");
+
+    try {
+      const response = await fetch(endpoint.href, {
+        method: "POST",
+        body: new FormData(contactForm),
+        headers: { Accept: "application/json" },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Contact form request failed with status ${response.status}.`);
+      }
+
+      contactForm.reset();
+      formStatus.textContent = "Your message was sent successfully.";
+    } catch (error) {
+      console.error("The contact form could not send the message.", error);
+      formStatus.textContent =
+        "We couldn't send your message. Please try again later or use the email link.";
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = initialButtonText;
+      contactForm.removeAttribute("aria-busy");
+    }
+  });
 }

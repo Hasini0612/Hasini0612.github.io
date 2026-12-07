@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,11 +52,27 @@
         <ul class="navigation-links" id="primary-navigation">
           <li><a href="#home" aria-current="page">Home</a></li>
           <li><a href="#about">About</a></li>
-          <li><a href="#education">Education</a></li>
+          <li><a href="#education">Education &amp; Experience</a></li>
           <li><a href="#skills">Skills</a></li>
+          <li><a href="#tools">Tools</a></li>
           <li><a href="#projects">Projects</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
+
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-label="Switch to light theme"
+          aria-pressed="false"
+        >
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+          </svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+            <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>
+          </svg>
+        </button>
       </nav>
     </header>
 
@@ -128,6 +144,49 @@
           <span class="scroll-indicator-line" aria-hidden="true"></span>
           <span>Scroll to explore</span>
         </a>
+      </section>
+
+      <section class="stats-section container" aria-labelledby="stats-title">
+        <h2 class="visually-hidden" id="stats-title">Portfolio statistics</h2>
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-icon stat-icon-projects" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+                <rect x="3" y="4" width="18" height="16" rx="3"/>
+                <path d="M8 12.5 10.5 15 16 9.5"/>
+              </svg>
+            </span>
+            <div class="stat-copy">
+              <p class="stat-number"><span class="stat-count" data-count="8" aria-hidden="true">0</span><span class="visually-hidden">8</span></p>
+              <h3 class="stat-label">Projects Completed</h3>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-icon stat-icon-technologies" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+                <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>
+              </svg>
+            </span>
+            <div class="stat-copy">
+              <p class="stat-number"><span class="stat-count" data-count="34" aria-hidden="true">0</span><span class="visually-hidden">34</span></p>
+              <h3 class="stat-label">Skills &amp; Tools</h3>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-icon stat-icon-sites" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+              </svg>
+            </span>
+            <div class="stat-copy">
+              <p class="stat-number"><span class="stat-count" data-count="1" aria-hidden="true">0</span><span class="visually-hidden">1</span></p>
+              <h3 class="stat-label">Live Deployed Site</h3>
+            </div>
+          </article>
+        </div>
       </section>
 
       <section class="about-section container" id="about" aria-labelledby="about-title">
@@ -209,10 +268,10 @@
       <section class="education-section container" id="education" aria-labelledby="education-title">
         <div class="education-heading" data-reveal>
           <p class="section-kicker education-kicker">My Academic Journey</p>
-          <h2 id="education-title">My Education</h2>
+          <h2 id="education-title">Education &amp; Experience</h2>
         </div>
 
-        <ol class="education-timeline" aria-label="Academic history">
+        <ol class="education-timeline" aria-label="Education and academic project experience">
           <li class="education-entry" data-reveal>
             <span class="education-marker" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
@@ -283,6 +342,28 @@
               <div class="education-meta">
                 <span>Physical Science (Mathematics)</span>
               </div>
+            </article>
+          </li>
+
+          <li class="education-entry education-entry-projects" data-reveal>
+            <span class="education-marker" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+                <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>
+              </svg>
+            </span>
+            <article class="education-card">
+              <div class="education-card-heading">
+                <div>
+                  <h3>Selected Academic Project Experience</h3>
+                  <p class="education-institution">Project-based software development and teamwork</p>
+                </div>
+              </div>
+              <ul class="academic-project-list">
+                <li><strong>BakeSphere ERP</strong><span>Individual academic project</span></li>
+                <li><strong>Data Structure &amp; Graph Performance Analyzer</strong><span>Group project · Team Leader</span></li>
+                <li><strong>Hospital Emergency System</strong><span>Academic project</span></li>
+                <li><strong>Student Record &amp; Campus Route System</strong><span>Group project</span></li>
+              </ul>
             </article>
           </li>
         </ol>
@@ -516,44 +597,6 @@
             <div class="skill-card-heading">
               <span class="skill-category-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
-                  <path d="M4 19V5M4 19h17"/>
-                  <rect x="7" y="12" width="3" height="4" rx="1"/>
-                  <rect x="13" y="9" width="3" height="7" rx="1"/>
-                  <path d="m7 9 4-3 4 1 4-3"/>
-                </svg>
-              </span>
-              <h3>Data Analytics &amp; Business Intelligence</h3>
-            </div>
-            <ul class="skill-list">
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-powerbi"/></svg></span><span>Power BI</span></li>
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-pandas"/></svg></span><span>Pandas</span></li>
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-plotly"/></svg></span><span>Plotly</span></li>
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-dash"/></svg></span><span>Dash</span></li>
-            </ul>
-          </article>
-
-          <article class="skill-card" data-reveal>
-            <div class="skill-card-heading">
-              <span class="skill-category-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
-                  <path d="m14 4 6 6M4 20l4.5-1 10-10a2.12 2.12 0 0 0-3-3l-10 10L4 20Z"/>
-                  <path d="M4 5h4M6 3v4M18 17h3M19.5 15.5v3"/>
-                </svg>
-              </span>
-              <h3>Graphic &amp; UI/UX Design</h3>
-            </div>
-            <ul class="skill-list">
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-photoshop"/></svg></span><span>Adobe Photoshop</span></li>
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-illustrator"/></svg></span><span>Adobe Illustrator</span></li>
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-figma"/></svg></span><span>Figma</span></li>
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-canva"/></svg></span><span>Canva</span></li>
-            </ul>
-          </article>
-
-          <article class="skill-card" data-reveal>
-            <div class="skill-card-heading">
-              <span class="skill-category-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
                   <rect x="5" y="5" width="14" height="14" rx="2"/>
                   <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3M9 9h6v6H9z"/>
                 </svg>
@@ -563,26 +606,6 @@
             <ul class="skill-list">
               <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-arduino"/></svg></span><span>Arduino</span></li>
               <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-esp32"/></svg></span><span>ESP32</span></li>
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-platformio"/></svg></span><span>PlatformIO</span></li>
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-wokwi"/></svg></span><span>Wokwi</span></li>
-            </ul>
-          </article>
-
-          <article class="skill-card" data-reveal>
-            <div class="skill-card-heading">
-              <span class="skill-category-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
-                  <path d="m14.7 6.3 3 3M5 19l4.2-1 9.5-9.5a2.1 2.1 0 0 0-3-3L6.2 15 5 19Z"/>
-                  <path d="m3 6 2 2 3-3"/>
-                </svg>
-              </span>
-              <h3>Development Tools</h3>
-            </div>
-            <ul class="skill-list">
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-git"/></svg></span><span>Git</span></li>
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-github"/></svg></span><span>GitHub</span></li>
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-vscode"/></svg></span><span>Visual Studio Code</span></li>
-              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-arduino-ide"/></svg></span><span>Arduino IDE</span></li>
             </ul>
           </article>
 
@@ -606,6 +629,76 @@
           </article>
         </div>
       </section>
+      <section class="tools-section container" id="tools" aria-labelledby="tools-title">
+        <div class="skills-heading" data-reveal>
+          <p class="section-kicker skills-kicker">Tools &amp; Software</p>
+          <h2 id="tools-title">Tools I Use</h2>
+          <p class="skills-subtitle">Development, design, and analytics tools from my existing toolkit.</p>
+        </div>
+
+        <div class="tools-grid">
+          <article class="skill-card tool-card" data-reveal>
+            <div class="skill-card-heading">
+              <span class="skill-category-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+                  <path d="m14.7 6.3 3 3M5 19l4.2-1 9.5-9.5a2.1 2.1 0 0 0-3-3L6.2 15 5 19Z"/>
+                  <path d="m3 6 2 2 3-3"/>
+                </svg>
+              </span>
+              <h3>Development &amp; Collaboration</h3>
+            </div>
+            <ul class="skill-list">
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-git"/></svg></span><span>Git</span></li>
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-github"/></svg></span><span>GitHub</span></li>
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-vscode"/></svg></span><span>Visual Studio Code</span></li>
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-arduino-ide"/></svg></span><span>Arduino IDE</span></li>
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-platformio"/></svg></span><span>PlatformIO</span></li>
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-wokwi"/></svg></span><span>Wokwi</span></li>
+            </ul>
+          </article>
+
+          <article class="skill-card tool-card" data-reveal>
+            <div class="skill-card-heading">
+              <span class="skill-category-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+                  <path d="m14 4 6 6M4 20l4.5-1 10-10a2.12 2.12 0 0 0-3-3l-10 10L4 20Z"/>
+                  <path d="M4 5h4M6 3v4M18 17h3M19.5 15.5v3"/>
+                </svg>
+              </span>
+              <h3>Design Software</h3>
+            </div>
+            <ul class="skill-list">
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-photoshop"/></svg></span><span>Adobe Photoshop</span></li>
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-illustrator"/></svg></span><span>Adobe Illustrator</span></li>
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-figma"/></svg></span><span>Figma</span></li>
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-canva"/></svg></span><span>Canva</span></li>
+            </ul>
+          </article>
+
+          <article class="skill-card tool-card" data-reveal>
+            <div class="skill-card-heading">
+              <span class="skill-category-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+                  <path d="M4 19V5M4 19h17"/>
+                  <rect x="7" y="12" width="3" height="4" rx="1"/>
+                  <rect x="13" y="9" width="3" height="7" rx="1"/>
+                  <path d="m7 9 4-3 4 1 4-3"/>
+                </svg>
+              </span>
+              <h3>Analytics Tools</h3>
+            </div>
+            <ul class="skill-list">
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-powerbi"/></svg></span><span>Power BI</span></li>
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-pandas"/></svg></span><span>Pandas</span></li>
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-plotly"/></svg></span><span>Plotly</span></li>
+              <li><span class="skill-mark" aria-hidden="true"><svg class="skill-logo" viewBox="0 0 32 32"><use href="#skill-logo-dash"/></svg></span><span>Dash</span></li>
+              <li><span class="skill-mark skill-mark-text" aria-hidden="true">PQ</span><span>Power Query</span></li>
+              <li><span class="skill-mark skill-mark-text" aria-hidden="true">DAX</span><span>DAX</span></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
       <section class="projects-section container" id="projects" aria-labelledby="projects-title">
         <div class="projects-heading" data-reveal>
           <p class="section-kicker projects-kicker">Selected work</p>
@@ -615,8 +708,16 @@
           </p>
         </div>
 
-        <div class="projects-grid">
-          <article class="project-card project-card-bakesphere" data-reveal>
+        <div class="project-filters" role="group" aria-label="Filter projects by category">
+          <button class="project-filter is-active" type="button" data-filter="all" aria-pressed="true" aria-controls="projects-grid">All</button>
+          <button class="project-filter" type="button" data-filter="software-development" aria-pressed="false" aria-controls="projects-grid">Software Development</button>
+          <button class="project-filter" type="button" data-filter="web-development" aria-pressed="false" aria-controls="projects-grid">Web Development</button>
+          <button class="project-filter" type="button" data-filter="mobile-development" aria-pressed="false" aria-controls="projects-grid">Mobile Development</button>
+          <button class="project-filter" type="button" data-filter="data-analytics" aria-pressed="false" aria-controls="projects-grid">Data Analytics</button>
+        </div>
+
+        <div class="projects-grid" id="projects-grid">
+          <article class="project-card project-card-bakesphere" data-categories="software-development web-development" data-demo-url="" data-reveal>
             <div class="project-preview project-preview-bakesphere">
               <img
                 class="project-preview-image"
@@ -627,7 +728,16 @@
                 decoding="async"
                 alt="Illustrative BakeSphere ERP preview showing bakery sales, inventory, supplier management, staff scheduling, and financial analytics."
               >
+              <button class="project-gallery-trigger" type="button" data-gallery-open aria-label="View BakeSphere ERP project gallery">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="m21 15-5-5L5 21"/>
+                </svg>
+                <span>View images</span>
+              </button>
             </div>
+            <template class="project-gallery-additional"></template>
             <div class="project-card-content">
               <p class="project-thumbnail-note">Illustrative project preview</p>
               <div class="project-card-labels">
@@ -671,7 +781,7 @@
             </div>
           </article>
 
-          <article class="project-card project-card-kyra" data-reveal>
+          <article class="project-card project-card-kyra" data-categories="software-development mobile-development" data-demo-url="" data-reveal>
             <div class="project-preview project-preview-kyra">
               <img
                 class="project-preview-image"
@@ -682,7 +792,16 @@
                 decoding="async"
                 alt="KYRA Clothing mobile app preview showing fashion shopping, cart, and account security screens."
               >
+              <button class="project-gallery-trigger" type="button" data-gallery-open aria-label="View KYRA Clothing App project gallery">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="m21 15-5-5L5 21"/>
+                </svg>
+                <span>View images</span>
+              </button>
             </div>
+            <template class="project-gallery-additional"></template>
             <div class="project-card-content">
               <p class="project-thumbnail-note">Illustrative project preview</p>
               <div class="project-card-labels">
@@ -718,7 +837,7 @@
             </div>
           </article>
 
-          <article class="project-card project-card-graph" data-reveal>
+          <article class="project-card project-card-graph" data-categories="software-development" data-demo-url="" data-reveal>
             <div class="project-preview project-preview-graph">
               <img
                 class="project-preview-image"
@@ -729,8 +848,18 @@
                 decoding="async"
                 alt="Data Structure and Graph Performance Analyzer project graphic showing a Java console interface and graph traversal illustration."
               >
+              <button class="project-gallery-trigger" type="button" data-gallery-open aria-label="View Data Structure and Graph Performance Analyzer project gallery">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="m21 15-5-5L5 21"/>
+                </svg>
+                <span>View images</span>
+              </button>
             </div>
+            <template class="project-gallery-additional"></template>
             <div class="project-card-content">
+              <p class="project-thumbnail-note">Illustrative project preview.</p>
               <div class="project-card-labels">
                 <span class="project-category">Group Project</span>
                 <span class="project-role">Team Leader</span>
@@ -762,7 +891,7 @@
             </div>
           </article>
 
-          <article class="project-card project-card-hospital" data-reveal>
+          <article class="project-card project-card-hospital" data-categories="software-development" data-demo-url="" data-reveal>
             <div class="project-preview project-preview-hospital">
               <img
                 class="project-preview-image"
@@ -773,8 +902,18 @@
                 decoding="async"
                 alt="Hospital Emergency System project thumbnail showing a Java console interface, patient queues, and treatment history."
               >
+              <button class="project-gallery-trigger" type="button" data-gallery-open aria-label="View Hospital Emergency System project gallery">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="m21 15-5-5L5 21"/>
+                </svg>
+                <span>View images</span>
+              </button>
             </div>
+            <template class="project-gallery-additional"></template>
             <div class="project-card-content">
+              <p class="project-thumbnail-note">Illustrative project preview.</p>
               <span class="project-category">Academic Project</span>
               <h3>Hospital Emergency System</h3>
               <p class="project-description">
@@ -799,7 +938,7 @@
             </div>
           </article>
 
-          <article class="project-card project-card-campus" data-reveal>
+          <article class="project-card project-card-campus" data-categories="software-development" data-demo-url="" data-reveal>
             <div class="project-preview project-preview-campus">
               <img
                 class="project-preview-image"
@@ -810,8 +949,18 @@
                 decoding="async"
                 alt="Student Record and Campus Route System thumbnail showing student records, hash-table search, campus routes, and Java."
               >
+              <button class="project-gallery-trigger" type="button" data-gallery-open aria-label="View Student Record and Campus Route System project gallery">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="m21 15-5-5L5 21"/>
+                </svg>
+                <span>View images</span>
+              </button>
             </div>
+            <template class="project-gallery-additional"></template>
             <div class="project-card-content">
+              <p class="project-thumbnail-note">Illustrative project preview.</p>
               <span class="project-category">Group Project</span>
               <h3>Student Record &amp; Campus Route System</h3>
               <p class="project-description">
@@ -842,7 +991,7 @@
             </div>
           </article>
 
-          <article class="project-card project-card-lumacare" data-reveal>
+          <article class="project-card project-card-lumacare" data-categories="data-analytics" data-demo-url="" data-reveal>
             <div class="project-preview project-preview-lumacare">
               <img
                 class="project-preview-image"
@@ -853,7 +1002,16 @@
                 decoding="async"
                 alt="LumaCare Executive Dashboard thumbnail showing healthcare KPIs, revenue and profit analysis, service profitability, branch and customer comparisons, and booking channels."
               >
+              <button class="project-gallery-trigger" type="button" data-gallery-open aria-label="View LumaCare Executive Dashboard project gallery">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="m21 15-5-5L5 21"/>
+                </svg>
+                <span>View images</span>
+              </button>
             </div>
+            <template class="project-gallery-additional"></template>
             <div class="project-card-content">
               <p class="project-thumbnail-note">Illustrative project preview</p>
               <span class="project-category">Data Analytics &amp; Business Intelligence</span>
@@ -880,7 +1038,7 @@
             </div>
           </article>
 
-          <article class="project-card project-card-novamart" data-reveal>
+          <article class="project-card project-card-novamart" data-categories="data-analytics" data-demo-url="" data-reveal>
             <div class="project-preview project-preview-novamart">
               <img
                 class="project-preview-image"
@@ -891,7 +1049,16 @@
                 decoding="async"
                 alt="Illustrative preview, not the original dashboard: NovaMart retail sales, profitability, regional, product, and sales channel analysis."
               >
+              <button class="project-gallery-trigger" type="button" data-gallery-open aria-label="View NovaMart Retail Sales Dashboard project gallery">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="m21 15-5-5L5 21"/>
+                </svg>
+                <span>View images</span>
+              </button>
             </div>
+            <template class="project-gallery-additional"></template>
             <div class="project-card-content">
               <p class="project-thumbnail-note">Illustrative project preview (not original)</p>
               <span class="project-category">Data Analytics &amp; Business Intelligence</span>
@@ -918,7 +1085,7 @@
             </div>
           </article>
 
-          <article class="project-card project-card-cafe-corner" data-reveal>
+          <article class="project-card project-card-cafe-corner" data-categories="software-development web-development" data-demo-url="" data-reveal>
             <div class="project-preview project-preview-cafe-corner">
               <img
                 class="project-preview-image"
@@ -929,7 +1096,16 @@
                 decoding="async"
                 alt="Illustrative preview of The Cafe Corner coffee shop and online ordering website."
               >
+              <button class="project-gallery-trigger" type="button" data-gallery-open aria-label="View The Cafe Corner project gallery">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="m21 15-5-5L5 21"/>
+                </svg>
+                <span>View images</span>
+              </button>
             </div>
+            <template class="project-gallery-additional"></template>
             <div class="project-card-content">
               <p class="project-thumbnail-note">Illustrative project preview, not the original website.</p>
               <span class="project-category">Full-Stack Web Development</span>
@@ -958,6 +1134,40 @@
           </article>
         </div>
       </section>
+      <dialog class="project-gallery-dialog" aria-labelledby="gallery-dialog-title" aria-describedby="gallery-dialog-help">
+        <div class="gallery-dialog-panel">
+          <div class="gallery-dialog-header">
+            <div>
+              <p class="gallery-dialog-kicker">Project gallery</p>
+              <h2 id="gallery-dialog-title"></h2>
+            </div>
+            <button class="gallery-close" type="button" aria-label="Close project gallery">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+                <path d="m18 6-12 12M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          <p class="gallery-dialog-help" id="gallery-dialog-help">Showing the existing portfolio project thumbnail. It is not presented as a verified screenshot of a deployed product.</p>
+          <div class="gallery-viewer">
+            <button class="gallery-step gallery-previous" type="button" aria-label="Previous image">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"/>
+              </svg>
+            </button>
+            <figure class="gallery-figure">
+              <img class="gallery-image" alt="">
+              <figcaption class="gallery-caption"></figcaption>
+            </figure>
+            <button class="gallery-step gallery-next" type="button" aria-label="Next image">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </button>
+          </div>
+          <p class="gallery-position" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </dialog>
+
       <section class="contact-section container" id="contact" aria-labelledby="contact-title">
         <div class="contact-heading">
           <p class="section-kicker">05 / Get in touch</p>
@@ -1028,6 +1238,51 @@
               <span class="contact-card-value">Sri Lanka</span>
             </span>
           </article>
+        </div>
+
+        <a
+          class="button button-secondary whatsapp-contact"
+          href="https://wa.me/94701909629?text=Hi%20Hasini%2C%20I%20came%20across%20your%20portfolio%20and%20would%20like%20to%20connect%20with%20you."
+          data-whatsapp-number="94701909629"
+          data-whatsapp-message="Hi Hasini, I came across your portfolio and would like to connect with you."
+          data-whatsapp-link
+          hidden
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2a9.9 9.9 0 0 0-8.48 15.01L2.2 22l5.15-1.35A9.93 9.93 0 1 0 12.04 2Zm0 18.06a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.06.8.82-2.98-.2-.3a8.1 8.1 0 1 1 6.87 3.8Zm4.45-6.07c-.24-.12-1.44-.71-1.66-.79-.22-.08-.38-.12-.54.12-.16.24-.62.79-.76.95-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.95-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.1-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.1.15 1.51.09.46-.07 1.44-.59 1.64-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/>
+          </svg>
+          <span>Message on WhatsApp</span>
+        </a>
+        <p class="whatsapp-setup-note" data-whatsapp-setup>WhatsApp contact is hidden until a public phone number is configured.</p>
+
+        <div class="contact-form-panel" hidden>
+          <div class="contact-form-heading">
+            <p class="section-kicker">Send a message</p>
+            <h3>Contact Form</h3>
+            <p id="contact-form-setup">Formspree setup is required before messages can be sent. Add your endpoint to the form configuration in index.html.</p>
+          </div>
+          <form class="contact-form" data-formspree-endpoint="" aria-describedby="contact-form-setup contact-form-status">
+            <div class="contact-form-fields">
+              <div class="form-field">
+                <label for="contact-name">Name</label>
+                <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+              </div>
+              <div class="form-field">
+                <label for="contact-email">Email</label>
+                <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+              </div>
+              <div class="form-field form-field-message">
+                <label for="contact-message">Message</label>
+                <textarea id="contact-message" name="message" rows="5" minlength="10" maxlength="5000" required></textarea>
+              </div>
+            </div>
+            <div class="contact-form-actions">
+              <button class="button button-primary contact-form-submit" type="submit">Send Message</button>
+              <p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            </div>
+          </form>
         </div>
 
         <a class="button button-primary contact-email-button" href="mailto:hasinikushalyab@gmail.com">
