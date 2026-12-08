@@ -365,13 +365,20 @@ projectCards.forEach((card) => {
   const projectContent = card.querySelector(".project-card-content");
   const repositoryLink = card.querySelector(".project-source-link");
   const demoUrl = getSecureDemoUrl(card.dataset.demoUrl);
+  const screenshotTemplate = card.querySelector(".project-gallery-additional");
+  const hasProjectScreenshots = Boolean(
+    screenshotTemplate?.content.querySelector("img"),
+  );
 
-  if (!projectContent || (!repositoryLink && !demoUrl)) {
+  if (!projectContent || (!repositoryLink && !demoUrl && !hasProjectScreenshots)) {
     return;
   }
 
   const actions = document.createElement("div");
   actions.className = "project-actions";
+  if (repositoryLink && hasProjectScreenshots) {
+    actions.classList.add("project-actions-with-preview");
+  }
 
   if (repositoryLink) {
     repositoryLink.replaceWith(actions);
@@ -393,6 +400,44 @@ projectCards.forEach((card) => {
     demoLink.textContent = "Live Demo ↗";
     actions.append(demoLink);
   }
+
+  if (hasProjectScreenshots) {
+    const previewButton = document.createElement("button");
+    previewButton.type = "button";
+    previewButton.className = "project-source-link project-preview-button";
+    previewButton.dataset.galleryOpen = "";
+    previewButton.setAttribute(
+      "aria-label",
+      `Open ${card.querySelector("h3")?.textContent || "project"} preview gallery`,
+    );
+
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("fill", "none");
+    icon.setAttribute("stroke", "currentColor");
+    icon.setAttribute("stroke-linecap", "round");
+    icon.setAttribute("stroke-linejoin", "round");
+    icon.setAttribute("stroke-width", "1.7");
+    icon.setAttribute("aria-hidden", "true");
+    const imageFrame = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    imageFrame.setAttribute("x", "3");
+    imageFrame.setAttribute("y", "3");
+    imageFrame.setAttribute("width", "18");
+    imageFrame.setAttribute("height", "18");
+    imageFrame.setAttribute("rx", "3");
+    const imagePoint = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    imagePoint.setAttribute("cx", "8.5");
+    imagePoint.setAttribute("cy", "8.5");
+    imagePoint.setAttribute("r", "1.5");
+    const imageLandscape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    imageLandscape.setAttribute("d", "m21 15-5-5L5 21");
+    icon.append(imageFrame, imagePoint, imageLandscape);
+
+    const label = document.createElement("span");
+    label.textContent = "Project Preview";
+    previewButton.append(icon, label);
+    actions.append(previewButton);
+  }
 });
 
 const galleryDialog = document.querySelector(".project-gallery-dialog");
@@ -408,13 +453,14 @@ if (galleryDialog instanceof HTMLDialogElement) {
   const closeButton = galleryDialog.querySelector(".gallery-close");
   let activeGallery = [];
   let activeImageIndex = 0;
+  const projectScreenshots = new WeakMap();
 
   const showGalleryImage = (index) => {
     activeImageIndex = (index + activeGallery.length) % activeGallery.length;
     const image = activeGallery[activeImageIndex];
     galleryImage.src = image.src;
     galleryImage.srcset = image.srcset;
-    galleryImage.sizes = image.sizes;
+    galleryImage.sizes = image.gallerySizes || image.sizes;
     galleryImage.alt = image.alt;
     galleryCaption.textContent = image.caption;
     galleryPosition.textContent = `${activeImageIndex + 1} of ${activeGallery.length}`;
@@ -422,37 +468,90 @@ if (galleryDialog instanceof HTMLDialogElement) {
     nextButton.disabled = activeGallery.length < 2;
   };
 
-  document.querySelectorAll("[data-gallery-open]").forEach((trigger) => {
+  const openProjectGallery = (card, images, startIndex) => {
+    if (images.length === 0) {
+      return;
+    }
+
+    activeGallery = images;
+    activeImageIndex = startIndex;
+    galleryTitle.textContent = card.querySelector("h3")?.textContent || "Project gallery";
+    galleryHelp.textContent =
+      "The first image is an illustrative banner, followed by project screenshots.";
+    showGalleryImage(startIndex);
+    galleryDialog.showModal();
+    closeButton.focus();
+  };
+
+  const validateScreenshotSource = (source, folder) => {
+    const src = source.getAttribute("src")?.trim();
+    const srcset = source.getAttribute("srcset")?.trim() || "";
+    const sizes = source.getAttribute("sizes")?.trim() || "";
+    const alt = source.alt.trim();
+    const caption = source.dataset.caption?.trim();
+
+    if (
+      !folder ||
+      !src?.startsWith(`${folder}/`) ||
+      !alt ||
+      !caption
+    ) {
+      console.warn(
+        "A project screenshot needs a local source, alt text, and a caption.",
+        src || "(missing source)",
+      );
+      return null;
+    }
+
+    return {
+      src,
+      srcset,
+      sizes,
+      gallerySizes: "(max-width: 700px) calc(100vw - 120px), 850px",
+      alt,
+      caption,
+    };
+  };
+
+  const getProjectScreenshots = (card) => {
+    if (projectScreenshots.has(card)) {
+      return projectScreenshots.get(card);
+    }
+
+    const template = card.querySelector(".project-gallery-additional");
+    const sources = Array.from(template?.content.querySelectorAll("img") || []);
+    const folder = card.dataset.screenshotFolder;
+    const screenshots = sources
+      .map((source) => validateScreenshotSource(source, folder))
+      .filter(Boolean);
+
+    projectScreenshots.set(card, screenshots);
+    return screenshots;
+  };
+
+  document.querySelectorAll(".project-preview-button[data-gallery-open]").forEach((trigger) => {
     trigger.addEventListener("click", () => {
       const card = trigger.closest(".project-card");
       const mainImage = card?.querySelector(".project-preview-image");
-      const extraImages =
-        card?.querySelector(".project-gallery-additional")?.content.querySelectorAll("img") || [];
 
       if (!card || !mainImage) {
         return;
       }
 
-      activeGallery = [mainImage, ...extraImages].map((image) => ({
-        src: image.currentSrc || image.src,
-        srcset: image.getAttribute("srcset") || "",
-        sizes: image.getAttribute("sizes") || "",
-        alt: image.alt,
-        caption:
-          image.dataset.caption ||
-          (image === mainImage
-            ? "Existing project thumbnail from the portfolio."
-            : "Additional project image."),
-      }));
-      activeImageIndex = 0;
-      galleryTitle.textContent = card.querySelector("h3")?.textContent || "Project gallery";
-      galleryHelp.textContent =
-        activeGallery.length === 1
-          ? "Showing the existing portfolio project thumbnail. It is not presented as a verified screenshot of a deployed product."
-          : "Gallery images are provided as project materials; thumbnails are not assumed to be verified screenshots of a deployed product.";
-      showGalleryImage(0);
-      galleryDialog.showModal();
-      closeButton.focus();
+      const screenshots = getProjectScreenshots(card);
+      if (screenshots.length === 0) {
+        return;
+      }
+
+      const banner = {
+        src: mainImage.getAttribute("src") || mainImage.src,
+        srcset: mainImage.getAttribute("srcset") || "",
+        sizes: mainImage.getAttribute("sizes") || "",
+        gallerySizes: "(max-width: 700px) calc(100vw - 120px), 850px",
+        alt: mainImage.alt,
+        caption: "Illustrative project banner, not an application screenshot.",
+      };
+      openProjectGallery(card, [banner, ...screenshots], 0);
     });
   });
 
