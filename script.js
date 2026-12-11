@@ -1,6 +1,5 @@
 const menuToggle = document.querySelector(".menu-toggle");
 const navigationLinks = document.querySelector(".navigation-links");
-const typingText = document.querySelector(".typing-text");
 const navigationTargets = navigationLinks
   ? Array.from(navigationLinks.querySelectorAll('a[href^="#"]'))
       .map((link) => ({ link, section: document.querySelector(link.hash) }))
@@ -60,7 +59,12 @@ if (navigationTargets.length > 0) {
     }
   };
 
+  let scrollIntentTimer = null;
   const clearNavigationIntent = () => {
+    if (scrollIntentTimer) {
+      window.clearTimeout(scrollIntentTimer);
+      scrollIntentTimer = null;
+    }
     if (navigationIntent) {
       navigationIntent = null;
       scheduleNavigationUpdate();
@@ -76,6 +80,10 @@ if (navigationTargets.length > 0) {
       if (target) {
         navigationIntent = target.section.id;
         setActiveNavigation(target.section.id);
+        if (scrollIntentTimer) {
+          window.clearTimeout(scrollIntentTimer);
+        }
+        scrollIntentTimer = window.setTimeout(clearNavigationIntent, 800);
       }
     }
   });
@@ -89,6 +97,10 @@ if (navigationTargets.length > 0) {
     }
     scheduleNavigationUpdate();
   });
+
+  if ("onscrollend" in window) {
+    window.addEventListener("scrollend", clearNavigationIntent, { passive: true });
+  }
 
   window.addEventListener("scroll", scheduleNavigationUpdate, { passive: true });
   window.addEventListener("resize", scheduleNavigationUpdate);
@@ -131,6 +143,17 @@ if (menuToggle && navigationLinks) {
     }
   });
 
+  document.addEventListener("click", (event) => {
+    if (
+      menuToggle.getAttribute("aria-expanded") === "true" &&
+      event.target instanceof Node &&
+      !menuToggle.contains(event.target) &&
+      !navigationLinks.contains(event.target)
+    ) {
+      closeMenu();
+    }
+  });
+
   document.addEventListener("keydown", (event) => {
     if (
       event.key === "Escape" &&
@@ -148,51 +171,8 @@ if (menuToggle && navigationLinks) {
   });
 }
 
-if (typingText) {
-  const roles = [
-    "an Aspiring Software Developer",
-    "a Mobile & Web Development Enthusiast",
-    "a Data Analytics Enthusiast",
-    "a Creative Designer",
-  ];
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  if (!reduceMotion.matches) {
-    let roleIndex = 0;
-    let characterIndex = roles[roleIndex].length;
-    let deleting = true;
-
-    const typeNext = () => {
-      const currentRole = roles[roleIndex];
-      typingText.textContent = currentRole.slice(0, characterIndex);
-
-      if (deleting) {
-        characterIndex -= 1;
-        if (characterIndex <= 0) {
-          deleting = false;
-          roleIndex = (roleIndex + 1) % roles.length;
-          window.setTimeout(typeNext, 350);
-          return;
-        }
-      } else {
-        characterIndex += 1;
-        if (characterIndex > roles[roleIndex].length) {
-          characterIndex = roles[roleIndex].length;
-          deleting = true;
-          window.setTimeout(typeNext, 1500);
-          return;
-        }
-      }
-
-      window.setTimeout(typeNext, deleting ? 38 : 65);
-    };
-
-    window.setTimeout(typeNext, 1800);
-  }
-}
-
 const revealItems = document.querySelectorAll(
-  ".about-section [data-reveal], .education-section [data-reveal], .skills-section [data-reveal], .tools-section [data-reveal], .projects-section [data-reveal]",
+  ".about-section [data-reveal], .education-section [data-reveal], .skills-section [data-reveal], .projects-section [data-reveal]",
 );
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -216,54 +196,6 @@ if (
   );
 
   revealItems.forEach((item) => revealObserver.observe(item));
-}
-
-const statsSection = document.querySelector(".stats-section");
-
-if (statsSection) {
-  const statCounters = Array.from(statsSection.querySelectorAll(".stat-count"));
-  const showFinalStats = () => {
-    statCounters.forEach((counter) => {
-      counter.textContent = counter.dataset.count;
-    });
-  };
-
-  if (prefersReducedMotion.matches || !("IntersectionObserver" in window)) {
-    showFinalStats();
-  } else {
-    const animateStats = () => {
-      const duration = 1100;
-
-      statCounters.forEach((counter) => {
-        const target = Number(counter.dataset.count);
-        const startTime = performance.now();
-
-        const updateCounter = (currentTime) => {
-          const progress = Math.min((currentTime - startTime) / duration, 1);
-          const easedProgress = 1 - (1 - progress) ** 3;
-          counter.textContent = String(Math.round(target * easedProgress));
-
-          if (progress < 1) {
-            window.requestAnimationFrame(updateCounter);
-          }
-        };
-
-        window.requestAnimationFrame(updateCounter);
-      });
-    };
-
-    const statsObserver = new IntersectionObserver(
-      (entries, observer) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          observer.disconnect();
-          animateStats();
-        }
-      },
-      { threshold: 0.25 },
-    );
-
-    statsObserver.observe(statsSection);
-  }
 }
 
 const themeToggle = document.querySelector(".theme-toggle");
@@ -308,6 +240,8 @@ if (themeToggle) {
 
 const projectCards = Array.from(document.querySelectorAll(".project-card"));
 const projectFilters = Array.from(document.querySelectorAll(".project-filter"));
+const projectFilterEmptyState = document.querySelector("#project-filter-empty");
+const projectFilterStatus = document.querySelector("#project-filter-status");
 
 if (projectFilters.length > 0) {
   projectFilters.forEach((filterButton) => {
@@ -320,6 +254,7 @@ if (projectFilters.length > 0) {
         button.setAttribute("aria-pressed", String(isSelected));
       });
 
+      let visibleProjectCount = 0;
       projectCards.forEach((card) => {
         const categories = (card.dataset.categories || "").split(/\s+/);
         const isVisible =
@@ -327,11 +262,24 @@ if (projectFilters.length > 0) {
         card.hidden = !isVisible;
 
         if (isVisible) {
+          visibleProjectCount += 1;
           card.classList.remove("filter-enter");
           void card.offsetWidth;
           card.classList.add("filter-enter");
         }
       });
+
+      if (projectFilterEmptyState) {
+        projectFilterEmptyState.hidden = visibleProjectCount > 0;
+      }
+
+      if (projectFilterStatus) {
+        const label = filterButton.textContent.trim();
+        projectFilterStatus.textContent =
+          selectedCategory === "all"
+            ? `Showing all ${visibleProjectCount} projects.`
+            : `Showing ${visibleProjectCount} ${visibleProjectCount === 1 ? "project" : "projects"} in ${label}.`;
+      }
     });
   });
 }
@@ -445,6 +393,7 @@ const galleryDialog = document.querySelector(".project-gallery-dialog");
 if (galleryDialog instanceof HTMLDialogElement) {
   const galleryTitle = galleryDialog.querySelector("#gallery-dialog-title");
   const galleryHelp = galleryDialog.querySelector("#gallery-dialog-help");
+  const galleryFigure = galleryDialog.querySelector(".gallery-figure");
   const galleryImage = galleryDialog.querySelector(".gallery-image");
   const galleryCaption = galleryDialog.querySelector(".gallery-caption");
   const galleryPosition = galleryDialog.querySelector(".gallery-position");
@@ -453,31 +402,58 @@ if (galleryDialog instanceof HTMLDialogElement) {
   const closeButton = galleryDialog.querySelector(".gallery-close");
   let activeGallery = [];
   let activeImageIndex = 0;
+  let lastGalleryTrigger = null;
+  let galleryLoadToken = 0;
   const projectScreenshots = new WeakMap();
 
   const showGalleryImage = (index) => {
     activeImageIndex = (index + activeGallery.length) % activeGallery.length;
     const image = activeGallery[activeImageIndex];
-    galleryImage.src = image.src;
-    galleryImage.srcset = image.srcset;
-    galleryImage.sizes = image.gallerySizes || image.sizes;
+    const token = ++galleryLoadToken;
+
+    galleryFigure?.classList.add("is-loading");
+    galleryImage.width = image.width;
+    galleryImage.height = image.height;
     galleryImage.alt = image.alt;
+    galleryImage.decoding = "async";
+    if (image.srcset) {
+      galleryImage.srcset = image.srcset;
+      galleryImage.sizes = image.gallerySizes || image.sizes;
+    } else {
+      galleryImage.removeAttribute("srcset");
+      galleryImage.removeAttribute("sizes");
+    }
+    galleryImage.src = image.src;
     galleryCaption.textContent = image.caption;
     galleryPosition.textContent = `${activeImageIndex + 1} of ${activeGallery.length}`;
     previousButton.disabled = activeGallery.length < 2;
     nextButton.disabled = activeGallery.length < 2;
+
+    const clearLoading = () => {
+      if (token === galleryLoadToken) {
+        galleryFigure?.classList.remove("is-loading");
+      }
+    };
+
+    if (galleryImage.complete) {
+      clearLoading();
+    } else {
+      galleryImage.addEventListener("load", clearLoading, { once: true });
+      galleryImage.addEventListener("error", clearLoading, { once: true });
+    }
   };
 
-  const openProjectGallery = (card, images, startIndex) => {
+  const openProjectGallery = (card, images, startIndex, trigger) => {
     if (images.length === 0) {
       return;
     }
 
+    lastGalleryTrigger = trigger instanceof HTMLElement ? trigger : document.activeElement;
     activeGallery = images;
     activeImageIndex = startIndex;
     galleryTitle.textContent = card.querySelector("h3")?.textContent || "Project gallery";
     galleryHelp.textContent =
-      "The first image is an illustrative banner, followed by project screenshots.";
+      "Use the arrow buttons or Left and Right keys to browse screenshots.";
     showGalleryImage(startIndex);
     galleryDialog.showModal();
     closeButton.focus();
@@ -489,12 +465,18 @@ if (galleryDialog instanceof HTMLDialogElement) {
     const sizes = source.getAttribute("sizes")?.trim() || "";
     const alt = source.alt.trim();
     const caption = source.dataset.caption?.trim();
+    const width = Number(source.getAttribute("width"));
+    const height = Number(source.getAttribute("height"));
 
     if (
       !folder ||
       !src?.startsWith(`${folder}/`) ||
       !alt ||
-      !caption
+      !caption ||
+      !Number.isInteger(width) ||
+      !Number.isInteger(height) ||
+      width <= 0 ||
+      height <= 0
     ) {
       console.warn(
         "A project screenshot needs a local source, alt text, and a caption.",
@@ -507,6 +489,8 @@ if (galleryDialog instanceof HTMLDialogElement) {
       src,
       srcset,
       sizes,
+      width,
+      height,
       gallerySizes: "(max-width: 700px) calc(100vw - 120px), 850px",
       alt,
       caption,
@@ -532,9 +516,8 @@ if (galleryDialog instanceof HTMLDialogElement) {
   document.querySelectorAll(".project-preview-button[data-gallery-open]").forEach((trigger) => {
     trigger.addEventListener("click", () => {
       const card = trigger.closest(".project-card");
-      const mainImage = card?.querySelector(".project-preview-image");
 
-      if (!card || !mainImage) {
+      if (!card) {
         return;
       }
 
@@ -543,16 +526,15 @@ if (galleryDialog instanceof HTMLDialogElement) {
         return;
       }
 
-      const banner = {
-        src: mainImage.getAttribute("src") || mainImage.src,
-        srcset: mainImage.getAttribute("srcset") || "",
-        sizes: mainImage.getAttribute("sizes") || "",
-        gallerySizes: "(max-width: 700px) calc(100vw - 120px), 850px",
-        alt: mainImage.alt,
-        caption: "Illustrative project banner, not an application screenshot.",
-      };
-      openProjectGallery(card, [banner, ...screenshots], 0);
+      openProjectGallery(card, screenshots, 0, trigger);
     });
+  });
+
+  galleryDialog.addEventListener("close", () => {
+    if (lastGalleryTrigger instanceof HTMLElement && lastGalleryTrigger.isConnected) {
+      lastGalleryTrigger.focus();
+    }
+    lastGalleryTrigger = null;
   });
 
   previousButton.addEventListener("click", () => showGalleryImage(activeImageIndex - 1));
@@ -582,22 +564,6 @@ if (galleryDialog instanceof HTMLDialogElement) {
       showGalleryImage(activeImageIndex + 1);
     }
   });
-}
-
-const whatsappLink = document.querySelector("[data-whatsapp-link]");
-const whatsappSetup = document.querySelector("[data-whatsapp-setup]");
-
-if (whatsappLink) {
-  const phoneNumber = (whatsappLink.dataset.whatsappNumber || "").replace(/\D/g, "");
-  if (/^\d{8,15}$/.test(phoneNumber)) {
-    const message = whatsappLink.dataset.whatsappMessage?.trim();
-    const messageQuery = message ? `?text=${encodeURIComponent(message)}` : "";
-    whatsappLink.href = `https://wa.me/${phoneNumber}${messageQuery}`;
-    whatsappLink.hidden = false;
-    if (whatsappSetup) {
-      whatsappSetup.hidden = true;
-    }
-  }
 }
 
 const contactForm = document.querySelector(".contact-form");
