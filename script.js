@@ -4,6 +4,7 @@ const navigationTargets = navigationLinks
   ? Array.from(navigationLinks.querySelectorAll('a[href^="#"]'))
       .map((link) => ({ link, section: document.querySelector(link.hash) }))
       .filter((target) => target.section)
+      .sort((a,b) => a.section.compareDocumentPosition(b.section) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
   : [];
 let navigationIntent = null;
 
@@ -29,7 +30,7 @@ const updateNavigationFromScroll = () => {
 
   const header = document.querySelector(".site-header");
   const activationPoint = window.scrollY + header.getBoundingClientRect().height + 16;
-  let activeSection = navigationTargets[0].section;
+  let activeSection = document.querySelector("#home");
 
   navigationTargets.forEach(({ section }) => {
     if (section.getBoundingClientRect().top + window.scrollY <= activationPoint) {
@@ -172,7 +173,7 @@ if (menuToggle && navigationLinks) {
 }
 
 const revealItems = document.querySelectorAll(
-  ".about-section [data-reveal], .education-section [data-reveal], .skills-section [data-reveal], .projects-section [data-reveal]",
+  ".about-section [data-reveal], .education-section [data-reveal], .skills-section [data-reveal], .projects-section [data-reveal], .tools-section [data-reveal]",
 );
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -203,6 +204,8 @@ const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
 const setTheme = (theme, persist = false) => {
   document.documentElement.dataset.theme = theme;
+  const themeLabel = themeToggle?.querySelector(".theme-label");
+  if (themeLabel) themeLabel.textContent = theme === "light" ? "Light" : "Dark";
   themeToggle?.setAttribute("aria-pressed", String(theme === "light"));
   themeToggle?.setAttribute(
     "aria-label",
@@ -382,7 +385,7 @@ projectCards.forEach((card) => {
     icon.append(imageFrame, imagePoint, imageLandscape);
 
     const label = document.createElement("span");
-    label.textContent = "Project Preview";
+    label.textContent = "View Gallery";
     previewButton.append(icon, label);
     actions.append(previewButton);
   }
@@ -600,7 +603,9 @@ if (contactForm instanceof HTMLFormElement) {
 
   contactForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (submitButton.disabled) return;
     formStatus.textContent = "";
+    if (contactForm.elements._gotcha?.value) return;
 
     if (!contactForm.reportValidity()) {
       return;
@@ -659,4 +664,61 @@ if (contactForm instanceof HTMLFormElement) {
       contactForm.removeAttribute("aria-busy");
     }
   });
+}
+
+// Animate statistics once, respecting reduced motion.
+const stats = document.querySelector('.stats-section');
+if (stats && 'IntersectionObserver' in window && !prefersReducedMotion.matches) {
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    stats.querySelectorAll('.stat-count').forEach(el => {
+      const target = Number(el.dataset.count), suffix = el.dataset.suffix || '';
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min(1, (now-start)/850);
+        el.textContent = Math.round(target * (1-Math.pow(1-progress,3))) + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }, {threshold: 0.2});
+  observer.observe(stats);
+}
+
+// Gallery banners and progressive project display.
+projectCards.forEach(card => {
+ const banner=card.querySelector('.project-preview'); const trigger=card.querySelector('.project-preview-button');
+ if(!banner || !trigger) return;
+ banner.setAttribute('role','button'); banner.tabIndex=0; banner.setAttribute('aria-label','View gallery: '+card.querySelector('h3').textContent);
+ banner.addEventListener('click',()=>trigger.click());
+ banner.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trigger.click();}});
+});
+const more=document.querySelector('#show-more-projects');
+let expanded=false;
+function updateMore(){
+ const all=document.querySelector('.project-filter.is-active')?.dataset.filter==='all';
+ if(!more)return; more.parentElement.hidden=!all;
+ if(all)projectCards.forEach((card,i)=>card.hidden=!expanded&&i>=6);
+ more.textContent=expanded?'Show Fewer Projects':'Show More Projects';more.setAttribute('aria-expanded',String(expanded));
+}
+more?.addEventListener('click',()=>{expanded=!expanded;updateMore();});
+projectFilters.forEach(b=>b.addEventListener('click',updateMore));
+function revealLinkedProject(hash){if(!hash.startsWith('#project-'))return;const card=document.getElementById(hash.slice(1));if(!card?.classList.contains('project-card'))return;expanded=true;document.querySelector('.project-filter[data-filter="all"]')?.click();card.hidden=false;requestAnimationFrame(()=>card.scrollIntoView({block:'start'}));}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#project-"]');if(a){e.preventDefault();history.pushState(null,'',a.hash);revealLinkedProject(a.hash);}});
+window.addEventListener('hashchange',()=>revealLinkedProject(location.hash));
+updateMore();revealLinkedProject(location.hash);
+
+// Lightweight decorative stars; never intercept pointer input.
+const starField = document.querySelector('.star-field');
+if (starField) {
+  const fragment = document.createDocumentFragment();
+  const count = window.matchMedia('(max-width: 600px)').matches ? 80 : 180;
+  for (let i = 0; i < count; i++) {
+    const star = document.createElement('i');
+    const size = .8 + Math.random() * 1.5;
+    Object.assign(star.style, {left: `${Math.random()*100}%`, top: `${Math.random()*100}%`, width: `${size}px`, height: `${size}px`, animationDelay: `${-Math.random()*3}s`});
+    fragment.appendChild(star);
+  }
+  starField.appendChild(fragment);
 }
